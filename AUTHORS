@@ -21,17 +21,6 @@ Oric65:
   the assistance of Claude Code (Anthropic) as an AI pair-programming
   tool throughout the design, debugging and documentation work.
 
-  Oric65 is built on the MiSTer2MEGA65 framework
-      done by sy2002 (Mirko Holzer) and MJoergen (Michael Jorgensen) with
-      The MiSTer2MEGA65 Development Team
-      GitHub Repository: https://github.com/sy2002/MiSTer2MEGA65
-      MiSTer2MEGA65 provides everything that turns a MiSTer core into a
-      MEGA65 core: the QNICE Shell and on-screen menu, SD card and file
-      handling, the virtual drives, the HDMI/VGA video pipeline and scaler,
-      audio output, the HyperRAM controller and the MEGA65 board support
-      for R3 and R6. This repository is a fork of MiSTer2MEGA65, and every
-      change made to the framework is documented in doc/m2m/exceptions.md.
-
   Oric65 is a port of MiSTer-devel's Oric_MiSTer
       Oric-1 and Oric Atmos core by rampa (Ramon Martinez), ported to
       MiSTer by Sorgelig (Alexey Melnikov), and maintained by the MiSTer
@@ -79,6 +68,24 @@ Oric65:
   EPROM are their respective owners' work. This project reimplements the
   hardware. The ROM images in the release's SD card zip are the same ones
   the MiSTer Oric core ships as VHDL constants.
+
+MiSTer2MEGA65:
+--------------
+
+  Oric65 is built on the MiSTer2MEGA65 framework, done by sy2002 (Mirko
+  Holzer) and MJoergen (Michael Jorgensen) and The MiSTer2MEGA65
+  Development Team.
+      GitHub Repository: https://github.com/sy2002/MiSTer2MEGA65
+
+  MiSTer2MEGA65 provides everything that turns a MiSTer core into a
+  MEGA65 core: the QNICE Shell and on-screen menu, SD card and file
+  handling, the virtual drives, the HDMI/VGA video pipeline and scaler,
+  audio output, the HyperRAM controller and the MEGA65 board support for
+  R3 and R6. This repository is a fork of MiSTer2MEGA65, and every change
+  made to the framework is documented in doc/m2m/exceptions.md.
+
+  Without MiSTer2MEGA65 this port would have taken months instead of
+  days. Thank you, sy2002 and MJoergen.
 
 Other than that and my own work, Oric65 uses:
 ---------------------------------------------
