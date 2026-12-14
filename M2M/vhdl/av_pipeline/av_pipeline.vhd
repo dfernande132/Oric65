@@ -541,7 +541,7 @@ begin
          video_vs_i        => video_vs_i,
          video_hblank_i    => video_hblank_i,
          video_vblank_i    => video_vblank_i,
-         video_crop_mode_i => video_zoom_crop,
+         video_crop_mode_i => '0',              -- Oric65: crop.vhd lleva bordes fijos del C64; con zoom_crop='1' (V0.9.3) cortaba la izquierda y arriba del Oric
          video_ce_o        => video_crop_ce,
          video_red_o       => video_crop_red,
          video_green_o     => video_crop_green,

@@ -1,42 +1,88 @@
-YOUR PROJECT NAME for MEGA65 aka GITHUB REPO SHORT NAME
-=======================================================
+Oric-1 and Oric Atmos for MEGA65 aka Oric65
+===========================================
 
-done in YEAR by YOUR NAME
+done in 2026 by Jose Daniel Fernandez Santos (dfsantos)
 
-YOUR WEBSITE
-YOUR GITHUB SITE
+https://github.com/dfernande132
 
-REPO SHORT NAME is licensed under the terms of GNU/GPL v3, for more information please read the file LICENSE
-Parts of REPO SHORT NAME are licensed under other Free-software licenses as described in the source code
+Oric65 is licensed under the terms of GNU/GPL v3, for more information please read the file LICENSE
+Parts of Oric65 are licensed under other Free-software licenses as described in the source code
 
-GITHUB REPO SHORT NAME:
------------------------
+Oric65:
+-------
 
-  GITHUB REPO SHORT NAME is a port of MISTER'S REPO SHORT NAME
-      done by the MiSTer Development Team
-      Original GitHub Repository: https://github.com/MiSTer-devel/MISTER-REPO-LINK
-      Significant contributors:
-      * NAME THE MAIN
-      * CONTRIBUTORS
-      * ON MiSTer's SIDE
+  Oric65 is an Oric-1 / Oric Atmos core for the MEGA65, ported on top of
+  the MiSTer2MEGA65 framework and built on the MiSTer-devel Oric_MiSTer
+  core. The MEGA65-specific work in this repository - the integration
+  with MiSTer2MEGA65, the MEGA65-native keyboard matrix, ROM loading from
+  the SD card, the tape (.TAP) loader, the Microdisc drives on top of the
+  framework's virtual drives, MFM_DISK image support and the rest of the
+  MEGA65 port - was done by Jose Daniel Fernandez Santos (dfsantos), with
+  the assistance of Claude Code (Anthropic) as an AI pair-programming
+  tool throughout the design, debugging and documentation work.
 
-  MISTER'S REPO SHORT NAME is a port of MiST's MiST NAME/OTHER SOURCE IN CASE MiSTer ported it from MIST/OTHER SOURCE
-      done by the MiST Development Team
-      Original GitHub Repository: https://github.com/mist-devel/MIST-REPO-LINK OR OTHER SOURCE
-      Significant contributors:
-      * NAME THE MAIN
-      * CONTRIBUTORS
-      * ON MiST's SIDE (OR OTHER SOURCE)
+  Oric65 is built on the MiSTer2MEGA65 framework
+      done by sy2002 (Mirko Holzer) and MJoergen (Michael Jorgensen) with
+      The MiSTer2MEGA65 Development Team
+      GitHub Repository: https://github.com/sy2002/MiSTer2MEGA65
+      MiSTer2MEGA65 provides everything that turns a MiSTer core into a
+      MEGA65 core: the QNICE Shell and on-screen menu, SD card and file
+      handling, the virtual drives, the HDMI/VGA video pipeline and scaler,
+      audio output, the HyperRAM controller and the MEGA65 board support
+      for R3 and R6. This repository is a fork of MiSTer2MEGA65, and every
+      change made to the framework is documented in doc/m2m/exceptions.md.
 
-  LIST SOME MORE SIGNIFICANT / MAIN AUTHERS OF SUBMODULES
-  HAVE A LOOK AT THIS EXAMPLE HOW TO: https://github.com/sy2002/gbc4mega65/blob/master/AUTHORS
+  Oric65 is a port of MiSTer-devel's Oric_MiSTer
+      Oric-1 and Oric Atmos core by rampa (Ramon Martinez), ported to
+      MiSTer by Sorgelig (Alexey Melnikov), and maintained by the MiSTer
+      Development Team
+      Original GitHub Repository: https://github.com/MiSTer-devel/Oric_MiSTer
+      Our fork, with every change documented in doc/m2m/exceptions.md:
+      https://github.com/dfernande132/Oric_MiSTer (branch oric65)
 
-Other than that and my own work, REPO SHORT NAME uses:
-------------------------------------------------------
+  Oric_MiSTer descends from the Oric FPGA work for MiST and SiDi. Its
+  original project credits are:
 
-DO NOT FORGET TO CREDIT EVERYTHING YOU USE FROM OTHER PEOPLE HERE
-THE FOLLOWING LIST NEEDS ALWAYS TO BE PART OF YOUR LIST:
-  
+  * Ron Rodritty - team coordination and QA testing
+  * Fernando Mosquera - FPGA
+  * Subcritical - Verilog and VHDL
+  * ManuFerHi - hardware consulting
+  * Chema Enguita - Oric software
+  * SiliceBit - Oric hardware
+  * ZXMarce - hardware support
+  * Ramon Martinez - Oric hardware, software and FPGA coding
+  * Slingshot - SDRAM work and advice
+
+  Significant contributors to the components the core is built from:
+
+  * SEILEBOST - the ULA and the Oric Atmos board integration
+    (ula.vhd, oricatmos.vhd)
+
+  * MikeJ - the VIA 6522 (m6522.vhd)
+
+  * Daniel Wallner and the T65 maintainers - the T65 6502-compatible CPU
+
+  * Viacheslav Slavinsky and Sorgelig - the WD1793 floppy disk
+    controller (wd1793.sv)
+
+  * Retromaster - the Microdisc interface (microdisc.vhd)
+
+  * Dave Wood and Vincent Benony - keyboard and joystick (PASE / IJK)
+    interfaces
+
+  * The MiSTer contributors to the tape loader (Fast / Ultra CLOAD) and
+    the rest of the current Oric_MiSTer tree, among them Flandango,
+    Hackshed, Niki Iv and Matthew Hutchinson
+
+  The Oric-1 and Oric Atmos were designed by Tangerine Computer Systems /
+  Oric Products International; the Oric BASIC ROMs and the Microdisc
+  EPROM are their respective owners' work. This project reimplements the
+  hardware. The ROM images in the release's SD card zip are the same ones
+  the MiSTer Oric core ships as VHDL constants.
+
+Other than that and my own work, Oric65 uses:
+---------------------------------------------
+
   * MiSTer2MEGA65 by The MiSTer2MEGA65 Development Team
     https://github.com/sy2002/MiSTer2MEGA65
 

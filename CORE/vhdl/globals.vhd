@@ -41,7 +41,7 @@ constant QNICE_FIRMWARE           : string  := QNICE_FIRMWARE_M2M;
 ----------------------------------------------------------------------------------------------------------
 
 -- @TODO: Your core's clock speed
-constant CORE_CLK_SPEED       : natural := 54_000_000;   -- @TODO YOURCORE expects 54 MHz
+constant CORE_CLK_SPEED       : natural := 24_000_000;   -- Oric65: clk_sys del Oric (24 MHz)
 
 -- System clock speed (crystal that is driving the FPGA) and QNICE clock speed
 -- !!! Do not touch !!!
@@ -56,8 +56,14 @@ constant QNICE_CLK_SPEED      : natural := 50_000_000;   -- a change here has de
 --    VGA_*   size of the core's target output post scandoubler
 --    If in doubt, use twice the values found in this link:
 --    https://mister-devel.github.io/MkDocs_MiSTer/advanced/nativeres/#arcade-core-default-native-resolutions
-constant VGA_DX               : natural := 720;
-constant VGA_DY               : natural := 576;
+-- Oric65: lienzo REAL del camino analogico = 2x el nativo del Oric (240x224 activos:
+-- lCTR_H 1..40 = 40 us, lCTR_V < 224), muestreado a 24 MHz con video_ce_ovl = '1'.
+-- Debe ser >= VGA_DX x VGA_DY: vga_recover_counters congela x/y en el borrado y, si el
+-- lienzo real es menor, el OSM se pinta en los porticos (rayas y tinte amarillo en VGA).
+-- Con 480 ademas hdmi_shift = H_PIXELS - VGA_DX nunca es negativo (modo 640x480).
+-- OSD resultante: 30 x 28 caracteres.
+constant VGA_DX               : natural := 480;
+constant VGA_DY               : natural := 448;
 
 -- Optional analog VGA Standard-mode sync reshaping.
 -- Keep this OFF unless the core's scandoubled timing needs different sync
@@ -83,7 +89,18 @@ constant VGA_STD_SYNC         : vga_sync_reshaper_cfg_t := C_VGA_SYNC_RESHAPER_O
 --        1 => make_hdmi_scale(4, 5),
 --        2 => make_hdmi_scale(9, 14),
 --        3 => C_HDMI_SCALE_FULL));
-constant HDMI_VIEW            : hdmi_view_cfg_t := C_HDMI_VIEW_LEGACY;
+-- Oric65 V0.9.3: imagen 4:3 en todos los modos HDMI. El modo normal deja un margen
+-- de 1/32 por lado (escala 15/16) para que el overscan de monitores/TV no se coma
+-- medio caracter arriba y abajo (720p, 576p). Zoom-in = 4:3 a altura completa.
+-- mega65.vhd fija qnice_zoom_crop_o = '1' y elige el tamano con qnice_hdmi_view_size_o.
+constant HDMI_VIEW            : hdmi_view_cfg_t :=
+   make_hdmi_view_cfg(
+      C_HDMI_FIT_4_3,
+      C_HDMI_FIT_4_3,
+      (0 => make_hdmi_scale(15, 16),
+       1 => C_HDMI_SCALE_FULL,
+       2 => make_hdmi_scale(15, 16),
+       3 => C_HDMI_SCALE_FULL));
 
 --    FONT_*  size of one OSM character
 constant FONT_FILE            : string  := "../font/Anikki-16x16-m2m.rom";
@@ -102,15 +119,23 @@ constant VRAM_ADDR_WIDTH      : natural := f_log2(CHAR_MEM_SIZE);
 
 constant C_HMAP_M2M           : std_logic_vector(15 downto 0) := x"0000";     -- Reserved for the M2M framework
 constant C_HMAP_DEMO          : std_logic_vector(15 downto 0) := x"0200";     -- Start address reserved for core
+-- Oric65 Hito 5: imagenes de disco. Desde MFM_DISK, 2 MB cada una = 256 ventanas de 4 kW. B va justo
+-- detras de A (oric_mount_buf.vhd suma 0x100000 palabras). Ocupan x"0200" .. x"03FF" (fin de la HyperRAM).
+constant C_HMAP_DISK_A        : std_logic_vector(15 downto 0) := x"0200";
 
 ----------------------------------------------------------------------------------------------------------
 -- Virtual Drive Management System
 ----------------------------------------------------------------------------------------------------------
 
--- example virtual drive handler, which is connected to nothing and only here to demo
--- the file- and directory browsing capabilities of the firmware
-constant C_DEV_DEMO_VD        : std_logic_vector(15 downto 0) := x"0101";
-constant C_DEV_DEMO_NOBUFFER  : std_logic_vector(15 downto 0) := x"AAAA";
+-- Oric65: dispositivos QNICE propios del core
+constant C_DEV_ORIC_ROM_ATMOS : std_logic_vector(15 downto 0) := x"0100";     -- ROM del Atmos (BASIC 1.1), 16 KiB
+constant C_DEV_ORIC_TAP       : std_logic_vector(15 downto 0) := x"0101";     -- Hito 4: fichero .TAP (cache de 160 KiB + CSR)
+constant C_DEV_ORIC_VDRIVES   : std_logic_vector(15 downto 0) := x"0102";     -- Hito 5: vdrives.vhd
+constant C_DEV_ORIC_MOUNT_A   : std_logic_vector(15 downto 0) := x"0103";     -- Hito 5: imagen de la unidad A (HyperRAM)
+constant C_DEV_ORIC_MOUNT_B   : std_logic_vector(15 downto 0) := x"0104";     -- Hito 5: imagen de la unidad B (HyperRAM)
+constant C_DEV_ORIC_ROM_MD    : std_logic_vector(15 downto 0) := x"0105";     -- Hito 5: ROM del Microdisc, 8 KiB
+constant C_DEV_ORIC_ROM_ORIC1 : std_logic_vector(15 downto 0) := x"0106";     -- Hito 6: ROM del Oric-1 (BASIC 1.0), 16 KiB, opcional
+constant C_DEV_ORIC_ROM_ALT   : std_logic_vector(15 downto 0) := x"0107";     -- Hito 6: ROM alternativa (menu, con CSR), 16 KiB
 
 -- Virtual drive management system (handled by vdrives.vhd and the firmware)
 -- If you are not using virtual drives, make sure that:
@@ -120,12 +145,10 @@ constant C_DEV_DEMO_NOBUFFER  : std_logic_vector(15 downto 0) := x"AAAA";
 -- Otherwise make sure that you wire C_VD_DEVICE in the qnice_ramrom_devices process and that you
 -- have as many appropriately sized RAM buffers for disk images as you have drives
 type vd_buf_array is array(natural range <>) of std_logic_vector;
-constant C_VDNUM              : natural := 3;                                          -- amount of virtual drives; maximum is 15
-constant C_VD_DEVICE          : std_logic_vector(15 downto 0) := C_DEV_DEMO_VD;        -- device number of vdrives.vhd device
-constant C_VD_BUFFER          : vd_buf_array := (  C_DEV_DEMO_NOBUFFER,
-                                                   C_DEV_DEMO_NOBUFFER,
-                                                   C_DEV_DEMO_NOBUFFER,
-                                                   x"EEEE");                           -- Always finish the array using x"EEEE"
+-- Oric65 Hito 5: dos unidades (A y B) del Microdisc
+constant C_VDNUM              : natural := 2;
+constant C_VD_DEVICE          : std_logic_vector(15 downto 0) := C_DEV_ORIC_VDRIVES;
+constant C_VD_BUFFER          : vd_buf_array := (C_DEV_ORIC_MOUNT_A, C_DEV_ORIC_MOUNT_B, x"EEEE");
 
 ----------------------------------------------------------------------------------------------------------
 -- System for handling simulated cartridges and ROM loaders
@@ -155,8 +178,12 @@ constant C_CRTROMTYPE_OPTIONAL   : std_logic_vector(15 downto 0) := x"0004";
 --       else it is a 4k window in HyperRAM or in SDRAM
 -- In case we are loading to a QNICE device, then the control and status register is located at the 4k window 0xFFFF.
 -- @TODO: See @TODO for more details about the control and status register
-constant C_CRTROMS_MAN_NUM       : natural := 0;                                       -- amount of manually loadable ROMs and carts; maximum is 16
-constant C_CRTROMS_MAN           : crtrom_buf_array := ( x"EEEE", x"EEEE",
+-- Oric65 Hito 4: el .TAP se carga como "ROM manual" (OPTM_G_LOAD_ROM en config.vhd)
+-- Hito 6: segunda entrada = "Custom ROM" del menu. El orden es el de las lineas OPTM_G_LOAD_ROM
+-- de config.vhd (primero la del TAP, luego la de la ROM).
+constant C_CRTROMS_MAN_NUM       : natural := 2;                                       -- amount of manually loadable ROMs and carts; maximum is 16
+constant C_CRTROMS_MAN           : crtrom_buf_array := ( C_CRTROMTYPE_DEVICE, C_DEV_ORIC_TAP,
+                                                         C_CRTROMTYPE_DEVICE, C_DEV_ORIC_ROM_ALT,
                                                          x"EEEE");                     -- Always finish the array using x"EEEE"
 
 -- Automatically loaded ROMs: These ROMs are loaded before the core starts
@@ -178,10 +205,21 @@ constant C_CRTROMS_MAN           : crtrom_buf_array := ( x"EEEE", x"EEEE",
 --               c) Don't forget to finish the C_CRTROMS_AUTO array with x"EEEE"
 
 -- M2M framework constants
-constant C_CRTROMS_AUTO_NUM      : natural := 0;                                       -- Amount of automatically loadable ROMs and carts, maximum is 16
-constant C_CRTROMS_AUTO_NAMES    : string  := "" & ENDSTR;
-constant C_CRTROMS_AUTO          : crtrom_buf_array := ( x"EEEE", x"EEEE", x"EEEE", x"EEEE",
-                                                         x"EEEE");                     -- Always finish the array using x"EEEE"
+-- Oric65: ROMs cargadas desde la SD al arrancar (decision de Dani, 2026-12-09).
+-- Carpeta ORIC65/ROM/ de la SD. El nombre no distingue mayusculas (QNICE FAT32).
+constant ORIC_ROM_ATMOS          : string := "/oric65/rom/atmos.rom" & ENDSTR;
+constant ORIC_ROM_MD             : string := "/oric65/rom/microdis.rom" & ENDSTR;   -- Hito 5
+constant ORIC_ROM_ORIC1          : string := "/oric65/rom/oric1.rom" & ENDSTR;      -- Hito 6 (opcional)
+
+constant C_CRTROMS_AUTO_NUM      : natural := 3;
+constant C_CRTROMS_AUTO_NAMES    : string  := ORIC_ROM_ATMOS & ORIC_ROM_MD & ORIC_ROM_ORIC1;
+constant C_CRTROMS_AUTO          : crtrom_buf_array := (
+   C_CRTROMTYPE_DEVICE, C_DEV_ORIC_ROM_ATMOS, C_CRTROMTYPE_MANDATORY, x"0000",
+   C_CRTROMTYPE_DEVICE, C_DEV_ORIC_ROM_MD,    C_CRTROMTYPE_MANDATORY,
+   std_logic_vector(to_unsigned(ORIC_ROM_ATMOS'length, 16)),
+   C_CRTROMTYPE_DEVICE, C_DEV_ORIC_ROM_ORIC1, C_CRTROMTYPE_OPTIONAL,
+   std_logic_vector(to_unsigned(ORIC_ROM_ATMOS'length + ORIC_ROM_MD'length, 16)),
+   x"EEEE");                                                                           -- Always finish the array using x"EEEE"                     -- Always finish the array using x"EEEE"
 
 ----------------------------------------------------------------------------------------------------------
 -- Audio filters
@@ -194,7 +232,7 @@ constant C_CRTROMS_AUTO          : crtrom_buf_array := ( x"EEEE", x"EEEE", x"EEE
 constant audio_flt_rate : std_logic_vector(31 downto 0) := std_logic_vector(to_signed(7056000, 32));
 constant audio_cx       : std_logic_vector(39 downto 0) := std_logic_vector(to_signed(4258969, 40));
 constant audio_cx0      : std_logic_vector( 7 downto 0) := std_logic_vector(to_signed(3, 8));
-constant audio_cx1      : std_logic_vector( 7 downto 0) := std_logic_vector(to_signed(2, 8));
+constant audio_cx1      : std_logic_vector( 7 downto 0) := std_logic_vector(to_signed(3, 8));  -- Oric65: 3 como acx1 de sys_top.v de MiSTer
 constant audio_cx2      : std_logic_vector( 7 downto 0) := std_logic_vector(to_signed(1, 8));
 constant audio_cy0      : std_logic_vector(23 downto 0) := std_logic_vector(to_signed(-6216759, 24));
 constant audio_cy1      : std_logic_vector(23 downto 0) := std_logic_vector(to_signed( 6143386, 24));

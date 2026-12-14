@@ -80,8 +80,45 @@ SUBMENU_SUMMARY XOR     R8, R8                  ; R8 = 0 = no custom string
 ;  R10: @TODO: Future release: Context (see CTX_* in sysdef.asm)
 ; Output:
 ;   R8: 0=do not filter file, i.e. show file
-FILTER_FILES    XOR     R8, R8                  ; R8 = 0 = do not filter file
+;
+; Oric65 (Hito 4): al cargar un "ROM" manual (el .TAP del menu) solo se muestran los
+; .TAP. El nombre llega en mayusculas, asi que basta comparar con ".TAP" (tambien vale
+; para nombres con doble extension como "BLOCKOUT.TAP.TAP"). Los directorios se ven
+; siempre. Mismo esquema que el .DSK del CPC4MEGA65.
+; Hito 5: al montar un disco (CTX_MOUNT_DISKIMG) solo se muestran los .DSK.
+; Hito 6: hay dos lineas de carga manual (TAP y Custom ROM). R11 = SF_CONTEXT_DATA = grupo del
+; menu que se eligio: si es OPTM_G_AltROM (17 en config.vhd) se muestran los .ROM.
+FILTER_FILES    INCRB
+
+                CMP     1, R9                   ; los directorios no se filtran nunca
+                RBRA    _FFILES_SHOW, Z
+
+                MOVE    ORIC_TAPFILE, R9
+                CMP     CTX_LOAD_ROM, R10       ; contexto: cargar "ROM" (TAP o ROM)?
+                RBRA    _FFILES_DSK, !Z
+                CMP     ORIC_G_ALTROM, R11      ; linea "Custom ROM"?
+                RBRA    _FFILES_CHK, !Z         ; no: es la del TAP
+                MOVE    ORIC_ROMFILE, R9
+                RBRA    _FFILES_CHK, 1
+
+_FFILES_DSK     MOVE    ORIC_DSKFILE, R9
+                CMP     CTX_MOUNT_DISKIMG, R10  ; contexto: montar un disco?
+                RBRA    _FFILES_SHOW, !Z        ; ninguno de los dos: no filtrar
+
+_FFILES_CHK     RSUB    M2M$CHK_EXT, 1
+                RBRA    _FFILES_SHOW, C         ; extension correcta: mostrarlo
+
+                MOVE    1, R8                   ; no lo es: ocultarlo
+                RBRA    _FFILES_RET, 1
+
+_FFILES_SHOW    XOR     R8, R8                  ; R8 = 0 = do not filter file
+_FFILES_RET     DECRB
                 RET
+
+ORIC_TAPFILE    .ASCII_W ".TAP"
+ORIC_DSKFILE    .ASCII_W ".DSK"
+ORIC_ROMFILE    .ASCII_W ".ROM"
+ORIC_G_ALTROM   .EQU    17                      ; OPTM_G_AltROM de config.vhd
 
 ; PREP_LOAD_IMAGE callback function:
 ;
@@ -106,9 +143,78 @@ FILTER_FILES    XOR     R8, R8                  ; R8 = 0 = do not filter file
 ; otherwise the prompt is shown twice. Best practice (see the C64 core):
 ; start your string with "\n\n" and end it with "\n" so that exactly one
 ; empty line separates your message from the prompt of the Shell.
-PREP_LOAD_IMAGE XOR     R8, R8                  ; no errors
-                XOR     R9, R9                  ; image type hardcoded to 0
+;
+; Oric65 Hito 5: con un disco (contexto CTX_MOUNT_DISKIMG) se comprueba que la imagen
+; sea EDSK ("EXTENDED CPC DSK") o, desde V0.9.1, MFM_DISK de Oricutron (el wd1793 las lee
+; las dos), y que no pase de 2 MB (el tamano de cada buffer en HyperRAM). Despues se
+; vuelve a poner el puntero de lectura al principio.
+; El .TAP (CTX_LOAD_ROM) lo valida el hardware (tap_loader.vhd).
+PREP_LOAD_IMAGE INCRB
+                CMP     CTX_MOUNT_DISKIMG, R9
+                RBRA    _PLI_OK, !Z             ; no es un disco: nada que comprobar
+
+                MOVE    R8, R0                  ; R0: file handle
+                MOVE    R8, R1
+                ADD     FAT32$FDH_SIZE_HI, R1
+                MOVE    @R1, R1                 ; R1: tamano, palabra alta
+                MOVE    R8, R2
+                ADD     FAT32$FDH_SIZE_LO, R2
+                MOVE    @R2, R2                 ; R2: tamano, palabra baja
+                CMP     0x0020, R1              ; CMP X,Y: N <=> Y<X
+                RBRA    _PLI_SIZEOK, N          ; alta < 0x20: menos de 2 MB
+                RBRA    _PLI_BIG, !Z            ; alta > 0x20: demasiado grande
+                CMP     0, R2                   ; exactamente 0x00200000 vale
+                RBRA    _PLI_BIG, !Z
+
+_PLI_SIZEOK     MOVE    ORIC_EDSK_SIG, R3       ; R3: firma esperada
+                MOVE    ORIC_MFM_SIG, R4        ; R4: firma MFM_DISK
+                MOVE    1, R5                   ; R5: 1 = aun puede ser EDSK
+                MOVE    1, R6                   ; R6: 1 = aun puede ser MFM_DISK
+                MOVE    8, R7                   ; se comparan los 8 primeros bytes
+
+_PLI_LOOP       MOVE    R0, R8
+                SYSCALL(f32_fread, 1)           ; R9: byte, R10: 0 = OK
+                CMP     0, R10
+                RBRA    _PLI_BAD, !Z            ; fichero de menos de 8 bytes
+                CMP     @R3++, R9
+                RBRA    _PLI_E1, Z
+                XOR     R5, R5                  ; no es EDSK
+_PLI_E1         CMP     @R4++, R9
+                RBRA    _PLI_M1, Z
+                XOR     R6, R6                  ; no es MFM_DISK
+_PLI_M1         SUB     1, R7
+                RBRA    _PLI_LOOP, !Z
+
+                CMP     1, R5
+                RBRA    _PLI_SEEK, Z            ; empieza por "EXTENDED": vale
+                CMP     1, R6
+                RBRA    _PLI_SEEK, Z            ; empieza por "MFM_DISK": tambien vale
+_PLI_BAD        MOVE    1, R8
+                MOVE    ORIC_ERR_DSK, R9
+                RBRA    _PLI_RET, 1
+_PLI_BIG        MOVE    3, R8
+                MOVE    ORIC_ERR_BIG, R9
+                RBRA    _PLI_RET, 1
+
+_PLI_SEEK       MOVE    R0, R8                  ; volver al byte 0
+                XOR     R9, R9
+                XOR     R10, R10
+                SYSCALL(f32_fseek, 1)
+                CMP     0, R9
+                RBRA    _PLI_BAD, !Z
+
+_PLI_OK         XOR     R8, R8                  ; sin errores
+                XOR     R9, R9                  ; tipo de imagen 0
+_PLI_RET        DECRB
                 RET
+
+; Firmas: una palabra por caracter (se compara con el byte leido)
+ORIC_EDSK_SIG   .ASCII_W "EXTENDED"
+ORIC_MFM_SIG    .ASCII_W "MFM_DISK"
+; Mensajes: lineas de 28 caracteres como maximo (OSD de 30 columnas)
+ORIC_ERR_DSK    .ASCII_P "\n\nNot a disk image the core\n"
+                .ASCII_W "reads (EDSK or MFM_DISK).\n"
+ORIC_ERR_BIG    .ASCII_W "\n\nDisk image over 2 MB.\n"
 
 ; ----------------------------------------------------------------------------
 ; Core specific callback functions: Custom tasks
@@ -220,7 +326,7 @@ END_OF_ROM      .DW 0
 ; You need to deduct MENU_HEAP_SIZE from the actual heap size below.
 ; Example: If your HEAP_SIZE would be 29696, then you write 29696-1024=28672
 ; instead, but when doing the sanity check calculations, you use 29696
-MENU_HEAP_SIZE  .EQU 1024
+MENU_HEAP_SIZE  .EQU 2560                       ; Oric65 Hito 6: menu de 87 lineas
 
 #ifndef RELEASE
 
@@ -228,14 +334,14 @@ MENU_HEAP_SIZE  .EQU 1024
 ; this needs to be the last variable before the monitor variables as it is
 ; only defined as "BLOCK 1" to avoid a large amount of null-values in
 ; the ROM file
-HEAP_SIZE       .EQU 6144                       ; 7168 - 1024 = 6144
+HEAP_SIZE       .EQU 4608                       ; 7168 - 2560 = 4608
 HEAP            .BLOCK 1
 
 ; in RELEASE mode: 28k of heap which leads to a better user experience when
 ; it comes to folders with a lot of files
 #else
 
-HEAP_SIZE       .EQU 28672                      ; 29696 - 1024 = 28672
+HEAP_SIZE       .EQU 27136                      ; 29696 - 2560 = 27136
 HEAP            .BLOCK 1
 
 ; The monitor variables use 22 words, round to 32 for being safe and subtract

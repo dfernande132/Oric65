@@ -22,3 +22,56 @@ M2M/rom/*.out
 M2M/rom/*.rom
 M2M/video_filters/*.out
 .codex
+
+# Oric65: everything below is specific to this core.
+
+# Output of build_core.tcl and of the Vivado runs launched by hand: logs, journals,
+# console captures, the -tempDir and the utilization reports written by build_core.tcl.
+CORE/build_*.log
+CORE/build_*.jou
+CORE/build_*.out
+CORE/build_*_console.txt
+CORE/build_*.console.txt
+CORE/utilization_*.txt
+CORE/.viv_tmp/
+CORE/vivtmp/
+CORE/m2m-rom/osm_const.asm
+CORE/m2m-rom/__temp__.asm
+build_*.log
+build-estado.txt
+.Xil/
+
+# Bitstreams and cores: they are release assets, never part of the repository.
+*.bit
+*.cor
+*.bin
+
+# Local backups taken before each build (CORE/_backup_<date>_<build>/).
+_backup_*/
+
+# ROMs and software: they are not ours to distribute. The core loads the ROMs from the
+# SD card (/ORIC65/ROM/), and tapes and disks are the user's own.
+# The framework font (M2M/font/*.rom) is the only .rom that belongs here, and it is
+# already tracked, so this rule does not affect it.
+*.rom
+*.ROM
+*.tap
+*.TAP
+*.dsk
+*.DSK
+*.sna
+*.SNA
+!M2M/font/*.rom
+
+# Simulation output (GHDL / Verilator / xsim).
+sim/**/obj_dir/
+sim/**/*.o
+sim/**/*.cf
+sim/**/*.vcd
+sim/**/*.ghw
+sim/**/*.fst
+sim/**/*.ppm
+sim/**/*.png
+sim/**/*.log
+sim/**/tb_oric
+sim/**/tb_disk

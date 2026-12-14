@@ -1,0 +1,12 @@
+# Oric65: shell scripts must keep LF line endings.
+#
+# This is not cosmetic. synth_pre.tcl runs CORE/m2m-rom/make_rom.sh under WSL on every
+# synthesis, and bash rejects a script with CRLF endings ("bash\r"): the QNICE firmware is
+# not reassembled and the core ends up with a stale m2m-rom.rom. With core.autocrlf=true
+# (the Git for Windows default) git converts to CRLF on checkout, so without this rule the
+# script breaks as soon as somebody clones the repository on Windows. Same rule as
+# CPC4MEGA65.
+#
+# The rule is deliberately narrow: a "* text=auto" would renormalise the whole repository
+# in one commit.
+*.sh text eol=lf

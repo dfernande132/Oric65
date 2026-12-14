@@ -15,6 +15,11 @@ library xpm;
    use xpm.vcomponents.all;
 
 entity hyperram_rx is
+   generic (
+      -- Oric65 (release): retardo fijo del IDELAYE2 de RWDS, por placa (leccion V1.01 del QL4M65:
+      -- algunas R3 fallan con 20 y van bien con 8). Lo fija framework.vhd segun G_BOARD.
+      G_IDELAY_VALUE : natural := 20
+   );
    port (
       clk_i            : in    std_logic;
       delay_refclk_i   : in    std_logic; -- 200 MHz
@@ -59,7 +64,7 @@ begin
       generic map (
          IDELAY_TYPE           => "FIXED",
          DELAY_SRC             => "IDATAIN",
-         IDELAY_VALUE          => 20,
+         IDELAY_VALUE          => G_IDELAY_VALUE,
          HIGH_PERFORMANCE_MODE => "TRUE",
          SIGNAL_PATTERN        => "CLOCK",
          REFCLK_FREQUENCY      => 200.0, -- Each tap on average 5/32 ns.

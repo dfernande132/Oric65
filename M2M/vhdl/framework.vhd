@@ -239,6 +239,15 @@ end entity framework;
 
 architecture synthesis of framework is
 
+-- Oric65 (release): IDELAY de RWDS de la HyperRAM por placa (QL4M65 V1.01: R3 = 8, resto = 20)
+function f_hr_idelay(board : string) return natural is
+begin
+   if board = "MEGA65_R3" then
+      return 8;
+   end if;
+   return 20;
+end function f_hr_idelay;
+
 ---------------------------------------------------------------------------------------------
 -- Constants
 ---------------------------------------------------------------------------------------------
@@ -971,7 +980,8 @@ begin
 
    i_hyperram : entity work.hyperram
       generic map (
-         G_ERRATA_ISSI_D_FIX => true
+         G_ERRATA_ISSI_D_FIX => true,
+         G_RWDS_IDELAY_VALUE => f_hr_idelay(G_BOARD)
       )
       port map (
          clk_i               => hr_clk,

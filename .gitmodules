@@ -1,3 +1,7 @@
 [submodule "QNICE"]
 	path = M2M/QNICE
 	url = https://github.com/sy2002/QNICE-FPGA
+[submodule "CORE/Oric_MiSTer"]
+	path = CORE/Oric_MiSTer
+	url = https://github.com/dfernande132/Oric_MiSTer
+	branch = oric65

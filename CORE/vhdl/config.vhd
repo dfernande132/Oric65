@@ -40,7 +40,7 @@ constant CHR_LINE_50 : string := CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10 & CHR_L
 --------------------------------------------------------------------------------------------------------------------
 
 -- define the amount of WHS array elements: between 1 and 16
-constant WHS_RECORDS   : natural := 2;
+constant WHS_RECORDS   : natural := 2;   -- Oric65: bienvenida + ayuda (Hito 6)
 
 -- define the maximum amount of pages per WHS array element: between 1 and 256
 -- (this is necessary because Vivado does not support unconstrained arrays in a record)
@@ -76,106 +76,100 @@ type WHS_RECORD_ARRAY_TYPE is array (0 to WHS_RECORDS - 1) of WHS_RECORD_TYPE;
 
 constant SCR_WELCOME : string :=
 
-   "Name of the Demo Core Version 1.0\n" &
-   "MiSTer port done by Demo Author in 2022\n\n" &
+   -- Oric65: lines of 28 characters at most (VGA_DX / FONT_DX = 30 columns minus the frame).
+   "Oric65 V1.0 for MEGA65\n" &
+   "Atmos, Oric-1, tape & disk\n\n" &
 
-   -- We are not insisting. But it would be nice if you gave us credit for MiSTer2MEGA65 by leaving these lines in
-   "Powered by MiSTer2MEGA65 Version [WIP],\n" &
-   "done by sy2002 and MJoergen in 2022\n" &
+   "Port of the MiSTer core\n" &
+   "to MEGA65 by @dfsantos\n\n" &
 
-   "\n\nEdit config.vhd to modify welcome screen.\n\n" &
-   "You can for example show the keyboard map.\n" &
-   "Look at this example for the Demo core:\n\n\n" &
+   "Powered by MiSTer2MEGA65\n" &
+   "(sy2002 and MJoergen)\n\n" &
 
-   "    Key                Demo core\n" &
-   "    " & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_10 & CHR_LINE_1 & CHR_LINE_1 & "\n" &
-   "    Left Cursor        Paddle left\n" &
-   "    Right Cursor       Paddle right\n" &
-   "    Space              Start game\n" &
-   "    Help               Options menu\n\n\n" &
+   "MiSTer Oric core:\n" &
+   "rampa and Sorgelig, based\n" &
+   "on the MiST/SiDi Oric\n\n" &
 
-   "\n\n    Press Space to continue.\n\n\n";
+   "RESTORE = Oric reset\n" &
+   "Tapes: /ORIC65/GAMES/TAP/\n" &
+   "Disks: /ORIC65/GAMES/DSK/\n" &
+   "ROMs:  /ORIC65/ROM/\n\n" &
 
-constant HELP_1 : string :=
+   "Help      Options menu\n" &
+   "Space     Continue\n";
 
-   "\n Demo Core for MEGA65 Version 1\n\n" &
+-- Hito 6: help (menu line " Help" = WHS(1)), three pages
+constant SCR_HELP_1 : string :=
+   "Help 1/3: keyboard\n\n" &
+   "Keys follow their position,\n" &
+   "except where the MEGA65\n" &
+   "symbol matches:\n\n" &
+   "ALT         FUNCT\n" &
+   "CTRL        CTRL\n" &
+   "INST/DEL    DEL\n" &
+   "ESC         ESC\n" &
+   "+           = (Shift: +)\n" &
+   ":           ; (Shift: :)\n" &
+   ";           ' (Shift: """")\n" &
+   "@  *        [  ]\n" &
+   "Pound       \ \n" &
+   "Cursors     cursors\n" &
+   "RESTORE     Oric reset\n" &
+   "HELP        this menu\n\n" &
+   "Cursor right: next page\n";
 
-   " MiSTer port 2022 by YOU\n" &
-   " Powered by MiSTer2MEGA65\n\n\n" &
+constant SCR_HELP_2 : string :=
+   "Help 2/3: tapes and disks\n\n" &
+   "TAP: loads a .TAP. With\n" &
+   "Autoload the Oric types\n" &
+   "CLOAD"""" by itself. Fast and\n" &
+   "Ultra need the Atmos.\n\n" &
+   "Drive A/B: mounts an EDSK\n" &
+   ".DSK. The first disk in A\n" &
+   "boots the Oric from it\n" &
+   "(Disks > Auto boot on\n" &
+   "insert).\n\n" &
+   "Write protect is on by\n" &
+   "default. Turn it off in\n" &
+   "Disks to save: the red LED\n" &
+   "means data is still being\n" &
+   "written to the SD card.\n" &
+   "Do not power off then.\n";
 
-   " Lorem ipsum dolor sit amet, consetetur\n" &
-   " sadipscing elitr, sed diam nonumy eirmod\n" &
-   " Mpor invidunt ut labore et dolore magna\n" &
-   " aliquyam erat, sed diam voluptua. At vero\n" &
-   " eos et accusam et justo duo.\n\n" &
+constant SCR_HELP_3 : string :=
+   "Help 3/3: models and ROMs\n\n" &
+   "Machine: Oric Atmos or\n" &
+   "Oric-1. Changing it resets\n" &
+   "the Oric. Oric-1 needs\n" &
+   "/ORIC65/ROM/oric1.rom; if\n" &
+   "missing, Atmos is used.\n\n" &
+   "Custom ROM: a 16 KB .ROM\n" &
+   "that replaces the model's\n" &
+   "ROM until power off.\n\n" &
+   "Disks: EDSK or MFM_DISK\n" &
+   "images up to 2 MB.\n\n" &
+   "Joystick > Keyboard: the\n" &
+   "stick presses the cursors\n" &
+   "and Space (most games).\n" &
+   "PASE/IJK: only for games\n" &
+   "that support them.\n\n" &
+   "Settings are saved if\n" &
+   "/ORIC65/oric65.cfg exists.\n";
 
-   " Dolores et ea rebum. Stet clita kasd gube\n" &
-   " gren, no sea takimata sanctus est Lorem ip\n" &
-   " Sed diam nonumy eirmod tempor invidunt ut\n" &
-   " labore et dolore magna aliquyam era\n\n" &
+constant WHS_DATA : string := SCR_WELCOME & SCR_HELP_1 & SCR_HELP_2 & SCR_HELP_3;
 
-   " Cursor right to learn more.       (1 of 3)\n" &
-   " Press Space to close the help screen.";
-
-constant HELP_2 : string :=
-
-   "\n Demo Core for MEGA65 Version 1\n\n" &
-
-   " XYZ ABCDEFGH:\n\n" &
-
-   " 1. ABCD EFGH\n" &
-   " 2. IJK LM NOPQ RSTUVWXYZ\n" &
-   " 3. 10 20 30 40 50\n\n" &
-
-   " a) Dolores et ea rebum\n" &
-   " b) Takimata sanctus est\n" &
-   " c) Tempor Invidunt ut\n" &
-   " d) Sed Diam Nonumy eirmod te\n" &
-   " e) Awesome\n\n" &
-
-   " Ut wisi enim ad minim veniam, quis nostru\n" &
-   " exerci tation ullamcorper suscipit lobor\n" &
-   " tis nisl ut aliquip ex ea commodo.\n\n" &
-
-   " Crsr left: Prev  Crsr right: Next (2 of 3)\n" &
-   " Press Space to close the help screen.";
-
-constant HELP_3 : string :=
-
-   "\n Help Screens\n\n" &
-
-   " You can have 255 screens per help topic.\n\n" &
-
-   " 15 topics overall.\n" &
-   " 1 menu item per topic.\n\n\n\n" &
-
-   " Cursor left to go back.           (3 of 3)\n" &
-   " Press Space to close the help screen.";
-
--- Concatenate all your Welcome and Help screens into one large string, so that during synthesis one large string ROM can be build.
-constant WHS_DATA : string := SCR_WELCOME & HELP_1 & HELP_2 & HELP_3;
-
--- The WHS array needs the start address of each page. As a best practice: Just define some constants, that you can name for example
--- just like you named the string constants and then add _START. Use the 'length attribute of VHDL to add up all previous strings
--- so that the Synthesis tool can calculate the start addresses: Your first string starts at zero, your next one at the address which
--- is equal to the length of the first one, your next one at the address which is equal to the sum of the previous ones, and so on.
 constant SCR_WELCOME_START : natural := 0;
-constant HELP_1_START      : natural := SCR_WELCOME'length;
-constant HELP_2_START      : natural := HELP_1_START + HELP_1'length;
-constant HELP_3_START      : natural := HELP_2_START + HELP_2'length;
+constant SCR_HELP_1_START  : natural := SCR_WELCOME'length;
+constant SCR_HELP_2_START  : natural := SCR_HELP_1_START + SCR_HELP_1'length;
+constant SCR_HELP_3_START  : natural := SCR_HELP_2_START + SCR_HELP_2'length;
 
--- Fill the WHS array with page start addresses and the length of each page.
--- Make sure that array element 0 is always your Welcome page. If you don't use a welcome page, fill everything with zeros.
 constant WHS : WHS_RECORD_ARRAY_TYPE := (
-   --- Welcome Screen
-   (page_count    => 1,
-    page_start    => (SCR_WELCOME_START,  0, 0),
-    page_length   => (SCR_WELCOME'length, 0, 0)),
-
-   --- Help pages
-   (page_count    => 3,
-    page_start    => (HELP_1_START,  HELP_2_START,  HELP_3_START),
-    page_length   => (HELP_1'length, HELP_2'length, HELP_3'length))
+   0 => (page_count    => 1,
+         page_start    => (SCR_WELCOME_START,  0, 0),
+         page_length   => (SCR_WELCOME'length, 0, 0)),
+   1 => (page_count    => 3,
+         page_start    => (SCR_HELP_1_START,  SCR_HELP_2_START,  SCR_HELP_3_START),
+         page_length   => (SCR_HELP_1'length, SCR_HELP_2'length, SCR_HELP_3'length))
 );
 
 --------------------------------------------------------------------------------------------------------------------
@@ -188,8 +182,8 @@ constant SEL_CFG_FILE      : std_logic_vector(15 downto 0) := x"0101";
 
 -- START YOUR CONFIGURATION BELOW THIS LINE
 
-constant DIR_START         : string := "/m2m";
-constant CFG_FILE          : string := "/m2m/m2mcfg";
+constant DIR_START         : string := "/oric65/games";
+constant CFG_FILE          : string := "/oric65/oric65.cfg";
 
 --------------------------------------------------------------------------------------------------------------------
 -- General configuration settings: Reset, Pause, OSD behavior, Ascal, etc. (Selector 0x0110)
@@ -236,7 +230,7 @@ constant ASCAL_MODE        : natural := 0;   -- see ascal.vhd for the meaning of
 -- the length of OPTM_SIZE bytes. If the first byte of the file has the value 0xFF then it
 -- is considered as "default", i.e. the menu items specified by OPTM_G_STDSEL are selected.
 -- If the file does not exists, then settings are not saved and OPTM_G_STDSEL always denotes the standard settings.
-constant SAVE_SETTINGS     : boolean := true;
+constant SAVE_SETTINGS     : boolean := true;   -- Oric65 Hito 6: /oric65/oric65.cfg (si existe y mide OPTM_SIZE)
 
 -- Delay in ms between the last write request to a virtual drive from the core and the start of the
 -- cache flushing (i.e. writing to the SD card). Since every new write from the core invalidates the cache,
@@ -268,7 +262,7 @@ constant SEL_CORENAME      : std_logic_vector(15 downto 0) := x"0200";
 
 -- Currently this is only used in the debug console. Use the welcome screen and the
 -- help system to display the name and version of your core to the end user
-constant CORENAME          : string := "M2M DEMO CORE V1.0";
+constant CORENAME          : string := "Oric65 V1.0";
 
 --------------------------------------------------------------------------------------------------------------------
 -- "Help" menu / Options menu  (Selectors 0x0300 .. 0x0312): DO NOT TOUCH
@@ -329,127 +323,214 @@ constant OPTM_S_SAVING     : string := "<Saving>";          -- the internal writ
 --             Do use a lower case \n. If you forget one of them or if you use upper case, you will run into undefined behavior.
 --          2. Start each line that contains an actual menu item (multi- or single-select) with a Space character,
 --             otherwise you will experience visual glitches.
-constant OPTM_SIZE         : natural := 35;  -- amount of items including empty lines:
+constant OPTM_SIZE         : natural := 83;  -- amount of items including empty lines:
                                              -- needs to be equal to the number of lines in OPTM_ITEMS and amount of items in OPTM_GROUPS
                                              -- IMPORTANT: If SAVE_SETTINGS is true and OPTM_SIZE changes: Make sure to re-generate and
                                              -- and re-distribute the config file. You can make a new one using M2M/tools/make_config.sh
 
 -- Net size of the Options menu on the screen in characters (excluding the frame, which is hardcoded to two characters)
 -- Without submenus: Use OPTM_SIZE as height, otherwise count how large the actually visible main menu is.
--- CAUTION: The menu window including the frame needs to fit on the screen, which is VGA_DX/16 x VGA_DY/16 characters
--- large (see globals.vhd), so make sure that OPTM_DX + 2 <= VGA_DX/16 and OPTM_DY + 2 <= VGA_DY/16 and that no menu
--- level (main menu or submenu) contains more visible lines than OPTM_DY. The firmware checks both and shows a fatal
--- error if the menu does not fit.
-constant OPTM_DX           : natural := 23;
-constant OPTM_DY           : natural := 24;
+constant OPTM_DX           : natural := 26;
+constant OPTM_DY           : natural := 17;  -- V0.9.3: menu principal = 17 visibles, submenu Video = 14 (regla: >= el mas largo)
 
+-- Oric65 Hito 6: menu generado con core/sim/menu_h6.py (tambien genera las C_MENU_* de
+-- mega65.vhd). OJO: los numeros de linea son las C_MENU_*; si se cambia a mano, revisarlas TODAS.
 constant OPTM_ITEMS        : string :=
 
-   " Demo Headline A\n"     &
-   "\n"                     &
-   " Item A.1\n"            &
-   " Item A.2\n"            &
-   " Item A.3\n"            &
-   " Item A.4\n"            &
-   "\n"                     &
-   " Demo Headline B\n"     &
-   "\n"                     &
+   " Oric65\n" &                 -- 0
+   "\n" &                        -- 1
+   " TAP: %s\n" &                -- 2
+   " Drive A: %s\n" &            -- 3
+   " Drive B: %s\n" &            -- 4
+   "\n" &                        -- 5
+   " Machine: %s\n" &            -- 6
+   " Machine\n" &                -- 7
+   "\n" &                        -- 8
+   " Oric Atmos\n" &             -- 9
+   " Oric-1\n" &                 -- 10
+   "\n" &                        -- 11
+   " Custom ROM: %s\n" &         -- 12
+   "\n" &                        -- 13
+   " FDD controller: Auto\n" &   -- 14
+   " FDD controller: Off\n" &    -- 15
+   " FDD controller: On\n" &     -- 16
+   "\n" &                        -- 17
+   " Back to main menu\n" &      -- 18
+   " Tape: %s\n" &               -- 19
+   " Tape Settings\n" &          -- 20
+   "\n" &                        -- 21
+   " Fast loading\n" &           -- 22
+   " Ultra (instant)\n" &        -- 23
+   " Off (real tape)\n" &        -- 24
+   "\n" &                        -- 25
+   " Autoload CLOAD\n" &         -- 26
+   " Named CLOAD rewind\n" &     -- 27
+   " Rewind tape\n" &            -- 28
+   "\n" &                        -- 29
+   " Tape sound: Mute\n" &       -- 30
+   " Tape sound: Low\n" &        -- 31
+   " Tape sound: High\n" &       -- 32
+   "\n" &                        -- 33
+   " Back to main menu\n" &      -- 34
+   " Disks\n" &                  -- 35
+   " Disk Settings\n" &          -- 36
+   "\n" &                        -- 37
+   " Auto boot on insert\n" &    -- 38
+   " Write protect A\n" &        -- 39
+   " Write protect B\n" &        -- 40
+   "\n" &                        -- 41
+   " Back to main menu\n" &      -- 42
+   " Joystick: %s\n" &           -- 43
+   " Joystick Adapter\n" &       -- 44
+   "\n" &                        -- 45
+   " None\n" &                   -- 46
+   " PASE\n" &                   -- 47
+   " IJK\n" &                    -- 48
+   " Keyboard\n" &               -- 49
+   " Swap ports 1 and 2\n" &     -- 50
+   "\n" &                        -- 51
+   " Back to main menu\n" &      -- 52
+   " Audio: %s\n" &              -- 53
+   " Audio Mode\n" &             -- 54
+   "\n" &                        -- 55
+   " Mono\n" &                   -- 56
+   " Stereo ABC\n" &             -- 57
+   " Stereo ACB\n" &             -- 58
+   "\n" &                        -- 59
+   " Audio improvements\n" &     -- 60
+   "\n" &                        -- 61
+   " Back to main menu\n" &      -- 62
+   " Video: %s\n" &              -- 63
+   " Video Settings\n" &         -- 64
+   "\n" &                        -- 65
+   " HDMI: 720p 50 Hz\n" &       -- 66
+   " HDMI: 576p 50 Hz\n" &       -- 67
+   " HDMI: 640x480 60 Hz\n" &    -- 68
+   "\n" &                        -- 69
+   " HDMI: CRT emulation\n" &    -- 70
+   " HDMI: Zoom-in\n" &          -- 71
+   "\n" &                        -- 72
+   " VGA: Standard\n" &          -- 73
+   " VGA: Retro 15 kHz\n" &      -- 74
+   " VGA: 15 kHz CSync\n" &      -- 75
+   "\n" &                        -- 76
+   " Back to main menu\n" &      -- 77
+   "\n" &                        -- 78
+   " Help\n" &                   -- 79
+   " Close Menu\n" &             -- 80
+   "\n" &                        -- 81
+   " Oric65 V1.0\n";             -- 82
 
-   " HDMI: %s\n"            &    -- HDMI submenu
-   " HDMI Settings\n"       &
-   "\n"                     &
-   " 720p 50 Hz 16:9\n"     &
-   " 720p 60 Hz 16:9\n"     &
-   " 576p 50 Hz 4:3\n"      &
-   " 576p 50 Hz 5:4\n"      &
-   " 640x480 60 Hz\n"       &
-   " 720x480 59.94 Hz\n"    &
-   " 800x600 60 Hz\n"       &
-   "\n"                     &
-   " Back to main menu\n"   &
+constant OPTM_G_HDMI       : integer := 1;
+constant OPTM_G_CRT        : integer := 2;
+constant OPTM_G_Zoom       : integer := 3;
+constant OPTM_G_Audio      : integer := 4;
+constant OPTM_G_TAP        : integer := 5;
+constant OPTM_G_TapeMode   : integer := 6;
+constant OPTM_G_Autoload   : integer := 7;
+constant OPTM_G_NamedRW    : integer := 8;
+constant OPTM_G_Rewind     : integer := 9;
+constant OPTM_G_TapeSnd    : integer := 10;
+constant OPTM_G_Stereo     : integer := 11;
+constant OPTM_G_DriveA     : integer := 12;
+constant OPTM_G_DriveB     : integer := 13;
+constant OPTM_G_WPA        : integer := 14;   -- Hito 6: proteccion de A y B por separado
+constant OPTM_G_WPB        : integer := 15;
+constant OPTM_G_Model      : integer := 16;   -- Hito 6
+constant OPTM_G_AltROM     : integer := 17;   -- Hito 6: tambien en m2m-rom.asm (FILTER_FILES)
+constant OPTM_G_FDD        : integer := 18;
+constant OPTM_G_AutoBoot   : integer := 19;
+constant OPTM_G_JoyAd      : integer := 20;
+constant OPTM_G_JoySwap    : integer := 21;
+constant OPTM_G_VGA        : integer := 22;
 
-   "\n"                     &
-   " Drives\n"              &
-   "\n"                     &
-   " Drive X:%s\n"          &
-   " Drive Y:%s\n"          &
-   " Drive Z:%s\n"          &
-   "\n"                     &
-   " Another Headline\n"    &
-   "\n"                     &
-   " HDMI: CRT emulation\n" &
-   " HDMI: Zoom-in\n"       &
-   " Audio improvements\n"  &
-   "\n"                     &
-   " Close Menu\n";
-
--- define your own constants here and choose meaningful names
--- make sure that your first group uses the value 1 (0 means "no menu item", such as text and line),
--- and be aware that you can only have a maximum of 254 groups (255 means "Close Menu");
--- also make sure that your group numbers are monotonic increasing (e.g. 1, 2, 3, 4, ...)
--- single-select items and therefore also drive mount items need to have unique identifiers
-constant OPTM_G_Demo_A     : integer := 1;
-constant OPTM_G_HDMI       : integer := 2;
-constant OPTM_G_Drive_X    : integer := 3;
-constant OPTM_G_Drive_Y    : integer := 4;
-constant OPTM_G_Drive_Z    : integer := 5;
-constant OPTM_G_CRT        : integer := 6;
-constant OPTM_G_Zoom       : integer := 7;
-constant OPTM_G_Audio      : integer := 8;
-
--- !!! DO NOT TOUCH !!!
 type OPTM_GTYPE is array (0 to OPTM_SIZE - 1) of integer range 0 to 2**OPTM_GTC- 1;
 
--- define your menu groups: which menu items are belonging together to form a group?
--- where are separator lines? which items should be selected by default?
--- make sure that you have exactly the same amount of entries here than in OPTM_ITEMS and defined by OPTM_SIZE
-constant OPTM_GROUPS       : OPTM_GTYPE := ( OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Demo Headline A"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_Demo_A + OPTM_G_START,             -- Item A.1, cursor start position
-                                             OPTM_G_Demo_A + OPTM_G_STDSEL,            -- Item A.2, selected by default
-                                             OPTM_G_Demo_A,                            -- Item A.3
-                                             OPTM_G_Demo_A,                            -- Item A.4
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Demo Headline B"
-                                             OPTM_G_LINE,                              -- Line
-
-                                             OPTM_G_SUBMENU,                           -- HDMI submenu block: START: "HDMI: %s"
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "HDMI Settings"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_HDMI + OPTM_G_STDSEL,              -- 720p 50 Hz 16:9, selected by default
-                                             OPTM_G_HDMI,                              -- 720p 60 Hz 16:9
-                                             OPTM_G_HDMI,                              -- 576p 50 Hz 4:3
-                                             OPTM_G_HDMI,                              -- 576p 50 Hz 5:4
-                                             OPTM_G_HDMI,                              -- 640x480 60 Hz
-                                             OPTM_G_HDMI,                              -- 720x480 59.94 Hz
-                                             OPTM_G_HDMI,                              -- 600p 60 Hz
-                                             OPTM_G_LINE,                              -- open
-                                             OPTM_G_CLOSE + OPTM_G_SUBMENU,            -- Close submenu / back to main menu
-                                                                                       -- HDMI submenu block: END
-
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Drives"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_Drive_X + OPTM_G_MOUNT_DRV,        -- Drive X
-                                             OPTM_G_Drive_Y + OPTM_G_MOUNT_DRV,        -- Drive Y
-                                             OPTM_G_Drive_Z + OPTM_G_MOUNT_DRV,        -- Drive Z
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_TEXT + OPTM_G_HEADLINE,            -- Headline "Another Headline"
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_CRT     + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
-                                             OPTM_G_Zoom    + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
-                                             OPTM_G_Audio   + OPTM_G_SINGLESEL,        -- On/Off toggle ("Single Select")
-                                             OPTM_G_LINE,                              -- Line
-                                             OPTM_G_CLOSE                              -- Close Menu
-                                           );
-
---------------------------------------------------------------------------------------------------------------------
--- !!! CAUTION: M2M FRAMEWORK CODE !!! DO NOT TOUCH ANYTHING BELOW THIS LINE !!!
---------------------------------------------------------------------------------------------------------------------
-
---------------------------------------------------------------------------------------------------------------------
--- Address Decoding
---------------------------------------------------------------------------------------------------------------------
+constant OPTM_GROUPS       : OPTM_GTYPE := (
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 0 Oric65
+   OPTM_G_LINE,                                                      -- 1
+   OPTM_G_TAP + OPTM_G_LOAD_ROM + OPTM_G_START,                      -- 2 TAP: %s
+   OPTM_G_DriveA + OPTM_G_MOUNT_DRV,                                 -- 3 Drive A: %s
+   OPTM_G_DriveB + OPTM_G_MOUNT_DRV,                                 -- 4 Drive B: %s
+   OPTM_G_LINE,                                                      -- 5
+   OPTM_G_SUBMENU,                                                   -- 6 Machine: %s
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 7 Machine
+   OPTM_G_LINE,                                                      -- 8
+   OPTM_G_Model + OPTM_G_STDSEL,                                     -- 9 Oric Atmos
+   OPTM_G_Model,                                                     -- 10 Oric-1
+   OPTM_G_LINE,                                                      -- 11
+   OPTM_G_AltROM + OPTM_G_LOAD_ROM,                                  -- 12 Custom ROM: %s
+   OPTM_G_LINE,                                                      -- 13
+   OPTM_G_FDD + OPTM_G_STDSEL,                                       -- 14 FDD controller: Auto
+   OPTM_G_FDD,                                                       -- 15 FDD controller: Off
+   OPTM_G_FDD,                                                       -- 16 FDD controller: On
+   OPTM_G_LINE,                                                      -- 17
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 18 Back to main menu
+   OPTM_G_SUBMENU,                                                   -- 19 Tape: %s
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 20 Tape Settings
+   OPTM_G_LINE,                                                      -- 21
+   OPTM_G_TapeMode + OPTM_G_STDSEL,                                  -- 22 Fast loading
+   OPTM_G_TapeMode,                                                  -- 23 Ultra (instant)
+   OPTM_G_TapeMode,                                                  -- 24 Off (real tape)
+   OPTM_G_LINE,                                                      -- 25
+   OPTM_G_Autoload + OPTM_G_SINGLESEL + OPTM_G_STDSEL,               -- 26 Autoload CLOAD
+   OPTM_G_NamedRW + OPTM_G_SINGLESEL + OPTM_G_STDSEL,                -- 27 Named CLOAD rewind
+   OPTM_G_Rewind + OPTM_G_SINGLESEL,                                 -- 28 Rewind tape
+   OPTM_G_LINE,                                                      -- 29
+   OPTM_G_TapeSnd + OPTM_G_STDSEL,                                   -- 30 Tape sound: Mute
+   OPTM_G_TapeSnd,                                                   -- 31 Tape sound: Low
+   OPTM_G_TapeSnd,                                                   -- 32 Tape sound: High
+   OPTM_G_LINE,                                                      -- 33
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 34 Back to main menu
+   OPTM_G_SUBMENU,                                                   -- 35 Disks
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 36 Disk Settings
+   OPTM_G_LINE,                                                      -- 37
+   OPTM_G_AutoBoot + OPTM_G_SINGLESEL + OPTM_G_STDSEL,               -- 38 Auto boot on insert
+   OPTM_G_WPA + OPTM_G_SINGLESEL + OPTM_G_STDSEL,                    -- 39 Write protect A
+   OPTM_G_WPB + OPTM_G_SINGLESEL + OPTM_G_STDSEL,                    -- 40 Write protect B
+   OPTM_G_LINE,                                                      -- 41
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 42 Back to main menu
+   OPTM_G_SUBMENU,                                                   -- 43 Joystick: %s
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 44 Joystick Adapter
+   OPTM_G_LINE,                                                      -- 45
+   OPTM_G_JoyAd + OPTM_G_STDSEL,                                     -- 46 None
+   OPTM_G_JoyAd,                                                     -- 47 PASE
+   OPTM_G_JoyAd,                                                     -- 48 IJK
+   OPTM_G_JoyAd,                                                     -- 49 Keyboard
+   OPTM_G_JoySwap + OPTM_G_SINGLESEL,                                -- 50 Swap ports 1 and 2
+   OPTM_G_LINE,                                                      -- 51
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 52 Back to main menu
+   OPTM_G_SUBMENU,                                                   -- 53 Audio: %s
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 54 Audio Mode
+   OPTM_G_LINE,                                                      -- 55
+   OPTM_G_Stereo + OPTM_G_STDSEL,                                    -- 56 Mono
+   OPTM_G_Stereo,                                                    -- 57 Stereo ABC
+   OPTM_G_Stereo,                                                    -- 58 Stereo ACB
+   OPTM_G_LINE,                                                      -- 59
+   OPTM_G_Audio + OPTM_G_SINGLESEL,                                  -- 60 Audio improvements
+   OPTM_G_LINE,                                                      -- 61
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 62 Back to main menu
+   OPTM_G_SUBMENU,                                                   -- 63 Video: %s
+   OPTM_G_TEXT + OPTM_G_HEADLINE,                                    -- 64 Video Settings
+   OPTM_G_LINE,                                                      -- 65
+   OPTM_G_HDMI + OPTM_G_STDSEL,                                      -- 66 HDMI: 720p 50 Hz
+   OPTM_G_HDMI,                                                      -- 67 HDMI: 576p 50 Hz
+   OPTM_G_HDMI,                                                      -- 68 HDMI: 640x480 60 Hz
+   OPTM_G_LINE,                                                      -- 69
+   OPTM_G_CRT + OPTM_G_SINGLESEL,                                    -- 70 HDMI: CRT emulation
+   OPTM_G_Zoom + OPTM_G_SINGLESEL,                                   -- 71 HDMI: Zoom-in
+   OPTM_G_LINE,                                                      -- 72
+   OPTM_G_VGA + OPTM_G_STDSEL,                                       -- 73 VGA: Standard
+   OPTM_G_VGA,                                                       -- 74 VGA: Retro 15 kHz
+   OPTM_G_VGA,                                                       -- 75 VGA: 15 kHz CSync
+   OPTM_G_LINE,                                                      -- 76
+   OPTM_G_CLOSE + OPTM_G_SUBMENU,                                    -- 77 Back to main menu
+   OPTM_G_LINE,                                                      -- 78
+   OPTM_G_HELP,                                                      -- 79 Help
+   OPTM_G_CLOSE,                                                     -- 80 Close Menu
+   OPTM_G_LINE,                                                      -- 81
+   OPTM_G_TEXT                                                       -- 82 Oric65 V1.0
+);
 
 begin
 
